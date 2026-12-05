@@ -1648,7 +1648,7 @@ function ReviewSection() {
 }
 
 // ─── 결제 모달 ────────────────────────────────────────────────────────────────
-const PRODUCT = { name: "종합사주", original: 49800, discount: 50, price: 24900 };
+const PRODUCT = { name: "종합사주", original: 69800, discount: 50, price: 34900 };
 
 function PayBottomSheet({ open, onClose, onConfirm, coupons, selectedCouponId, onSelectCoupon, applying }: {
   open: boolean; onClose: () => void; onConfirm: () => void;

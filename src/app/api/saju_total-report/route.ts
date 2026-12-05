@@ -30,7 +30,7 @@ export const maxDuration = 300;
 
 const PRODUCT_SLUG = "total";
 const PRODUCT_NAME = "정통사주";
-const PRODUCT_PRICE = 24900;
+const PRODUCT_PRICE = 34900;
 
 // 종합사주만 텍스트 풀이를 Claude Sonnet 5로 (이미지 생성은 그대로 gpt-image-1 유지)
 const TEXT_LLM_OVERRIDE = { provider: "anthropic" as const, model: "claude-haiku-4-5" };

@@ -39,6 +39,25 @@ export default function AdminProductsPage() {
     setToggling(null);
   };
 
+  const editPrice = async (p: Product) => {
+    const input = window.prompt(`${p.name} 실제 결제 가격(원)을 입력하세요.\n※ 상품 결제화면에 표시되는 정가·할인율은 코드에서 따로 바꿔야 합니다.`, String(p.price));
+    if (input == null) return;
+    const price = Number(input.replace(/[^0-9]/g, ""));
+    if (!price) { alert("숫자로 입력해 주세요."); return; }
+    if (!window.confirm(`${p.name}: ${p.price.toLocaleString()}원 → ${price.toLocaleString()}원으로 바꿀까요?`)) return;
+    const res = await fetch("/api/admin/products", {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ id: p.id, price }),
+    });
+    const json = await res.json().catch(() => ({}));
+    if (res.ok) {
+      setProducts(prev => prev.map(x => x.id === p.id ? { ...x, price } : x));
+    } else {
+      alert(json.error ?? "가격 변경 실패");
+    }
+  };
+
   return (
     <div style={{ maxWidth: 600, margin: "0 auto", padding: "40px 20px", fontFamily: "system-ui, sans-serif" }}>
       <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 28 }}>
@@ -64,6 +83,12 @@ export default function AdminProductsPage() {
                 <p style={{ fontSize: 15, fontWeight: 600, color: "#111", margin: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{p.name}</p>
                 <p style={{ fontSize: 12, color: "#999", margin: "3px 0 0" }}>{p.slug ?? "-"} · {p.price.toLocaleString()}원</p>
               </div>
+              <button
+                onClick={() => editPrice(p)}
+                style={{ flexShrink: 0, padding: "6px 12px", borderRadius: 20, border: "1px solid #ddd", background: "#fff", fontSize: 12, fontWeight: 600, color: "#444", cursor: "pointer" }}
+              >
+                가격 수정
+              </button>
               <button
                 onClick={() => toggle(p.id, p.is_active)}
                 disabled={toggling === p.id}

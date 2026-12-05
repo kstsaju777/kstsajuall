@@ -14,7 +14,7 @@ const API_ROUTE = "/api/saju_yeonae-report";
 const TOTAL_CHAPTERS = 7;
 
 const PRODUCT_NAME = "연애사주";
-const PRODUCT_PRICE = 19900;
+const PRODUCT_PRICE = 29900;
 const REPORT_PATH = "saju/saju_yeonae/report-preview";
 
 // 결제 직후 서버가 알아서 전체 리포트를 만들어두는 백그라운드 작업 (재물사주와 동일 패턴).

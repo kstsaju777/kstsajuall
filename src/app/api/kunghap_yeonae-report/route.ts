@@ -99,7 +99,7 @@ const PRODUCT_SLUG = "kunghap_yeonae";
 // 텍스트 풀이를 Claude Haiku 4.5로 전환 (이미지 생성은 gpt-image-1 유지)
 const TEXT_LLM_OVERRIDE = { provider: "anthropic" as const, model: "claude-haiku-4-5" };
 const PRODUCT_NAME = "연애궁합";
-const PRODUCT_PRICE = 29900;
+const PRODUCT_PRICE = 39900;
 const REPORT_PATH = "saju/kunghap_yeonae/report-preview";
 
 const createSchema = z.object({

@@ -202,7 +202,7 @@ function FAQSection() {
   );
 }
 
-const PRODUCT = { name: "재회궁합", original: 49800, discount: 40, price: 29900 };
+const PRODUCT = { name: "재회궁합", original: 79800, discount: 50, price: 39900 };
 
 function PayBottomSheet({ open, onClose, onConfirm, coupons, selectedCouponId, onSelectCoupon, applying }: {
   open: boolean; onClose: () => void; onConfirm: () => void;
@@ -563,7 +563,7 @@ function CreatingScreen({ doneCount, currentChapter }: { doneCount: number; curr
 }
 
 const PRODUCT_SLUG = "kunghap_jaehwe";
-const PRODUCT_INFO = { name: "재회궁합", price: 29900 };
+const PRODUCT_INFO = { name: "재회궁합", price: 39900 };
 
 function CheckoutContent() {
   const searchParams = useSearchParams();

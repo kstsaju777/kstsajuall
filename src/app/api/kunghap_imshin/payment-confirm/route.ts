@@ -14,7 +14,7 @@ const API_ROUTE = "/api/kunghap_imshin-report";
 const TOTAL_CHAPTERS = 8;
 
 const PRODUCT_NAME = "임신궁합";
-const PRODUCT_PRICE = 29900;
+const PRODUCT_PRICE = 39900;
 const REPORT_PATH = "saju/kunghap_imshin/report-preview";
 
 // 결제 직후 서버가 알아서 전체 리포트를 만들어두는 백그라운드 작업.

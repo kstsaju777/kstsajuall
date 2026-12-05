@@ -28,6 +28,13 @@ export async function PATCH(request: NextRequest) {
   const updates: any = {};
   if (typeof body.is_active === "boolean") updates.is_active = body.is_active;
   if ("category" in body) updates.category = body.category ?? null;
+  if ("price" in body) {
+    const price = Number(body.price);
+    if (!Number.isInteger(price) || price < 100 || price > 1_000_000) {
+      return NextResponse.json({ error: "가격은 100원~100만원 사이 정수여야 합니다" }, { status: 400 });
+    }
+    updates.price = price;
+  }
 
   if (Object.keys(updates).length === 0) {
     return NextResponse.json({ error: "업데이트할 필드 없음" }, { status: 400 });

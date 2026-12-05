@@ -13,7 +13,7 @@ const SITE_ORIGIN = "https://www.hongyeondang.com";
 const API_ROUTE = "/api/kunghap_yeonae-report";
 
 const PRODUCT_NAME = "연애궁합";
-const PRODUCT_PRICE = 29900;
+const PRODUCT_PRICE = 39900;
 const REPORT_PATH = "saju/kunghap_yeonae/report-preview";
 
 // 결제 직후 서버가 알아서 전체 리포트를 만들어두는 백그라운드 작업.

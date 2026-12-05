@@ -169,7 +169,7 @@ function FAQSection() {
 }
 
 // ─── 결제 모달 ────────────────────────────────────────────────────────────────
-const PRODUCT = { name: "연애사주", original: 39800, discount: 50, price: 19900 };
+const PRODUCT = { name: "연애사주", original: 59800, discount: 50, price: 29900 };
 
 function PayBottomSheet({ open, onClose, onConfirm, coupons, selectedCouponId, onSelectCoupon, applying }: {
   open: boolean; onClose: () => void; onConfirm: () => void;
@@ -549,7 +549,7 @@ function CreatingScreen({ doneCount, currentChapter }: { doneCount: number; curr
 
 // ─── 메인 ─────────────────────────────────────────────────────────────────────
 const PRODUCT_SLUG = "saju_yeonae";
-const PRODUCT_INFO = { name: "연애사주", price: 19900 };
+const PRODUCT_INFO = { name: "연애사주", price: 29900 };
 
 function CheckoutContent() {
   const searchParams = useSearchParams();

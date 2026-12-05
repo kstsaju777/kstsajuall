@@ -19,7 +19,7 @@ const API_ROUTE = "/api/saju_total-report";
 const TOTAL_CHAPTERS = 10;
 
 const PRODUCT_NAME = "정통사주";
-const PRODUCT_PRICE = 24900;
+const PRODUCT_PRICE = 34900;
 const REPORT_PATH = "saju/saju_total/report-preview";
 
 // 결제 직후 서버가 알아서 전체 리포트를 만들어두는 백그라운드 작업.
