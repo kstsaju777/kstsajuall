@@ -1,0 +1,16 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>소재 전송</title></head>
+<body style="font-family:sans-serif;padding:24px">
+<p id="s">광고 소재 이미지를 광고 관리자 창으로 보내는 중…</p>
+<script>
+(async () => {
+  const names = ["n1_tease","n2_meme","n3_mystery","n4_sale","n5_chat","a_hongyeon","b_graph","c_price"];
+  const out = [];
+  for (const n of names) {
+    const buf = await (await fetch(`/ad-creatives/${n}.jpg`)).arrayBuffer();
+    out.push({ name: `hongyeon2027_${n}.jpg`, buf });
+  }
+  if (!window.opener) { document.getElementById("s").textContent = "opener 없음"; return; }
+  window.opener.postMessage({ type: "hy-ad-files", files: out }, "https://adsmanager.facebook.com", out.map(o => o.buf));
+  document.getElementById("s").textContent = "전송 완료 (" + out.length + "개). 이 창은 닫아도 됩니다.";
+})();
+</script></body></html>
