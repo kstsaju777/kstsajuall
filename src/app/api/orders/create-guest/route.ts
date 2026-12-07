@@ -2,6 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { z } from "zod";
 import { nanoid } from "nanoid";
 import { createClient, createServiceClient } from "@/lib/supabase/server";
+import { saveOrderTrafficSource } from "@/lib/traffic-source-server";
 
 const bodySchema = z.object({
   productSlug: z.string(),
@@ -78,6 +79,8 @@ export async function POST(request: NextRequest) {
   if (orderErr || !order) {
     return NextResponse.json({ error: "주문 생성 실패", detail: orderErr?.message }, { status: 500 });
   }
+
+  await saveOrderTrafficSource(service, order.id, request);
 
   const concerns: string[] = [...body.concerns];
   if (body.partnerBirthDate) {

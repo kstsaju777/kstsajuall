@@ -6,6 +6,7 @@ import { formatKRW, formatDate } from "@/lib/utils";
 import { ADMIN_EMAILS } from "@/lib/auth";
 import { ConcernCell } from "@/components/admin/ConcernCell";
 import { CopyableText } from "@/components/admin/CopyableText";
+import { trafficLabel, type TrafficSource } from "@/lib/traffic-source";
 
 export const metadata = { title: "관리자 - 결제 내역" };
 
@@ -159,6 +160,7 @@ export default async function AdminOrdersPage({ searchParams }: { searchParams: 
   let resultMap = new Map<string, string>();
   let inputMap = new Map<string, InputRow>();
   let adminUserIds = new Set<string>();
+  let sourceMap = new Map<string, TrafficSource>();
 
   if (!demoMode) {
     const service = createServiceClient();
@@ -189,6 +191,17 @@ export default async function AdminOrdersPage({ searchParams }: { searchParams: 
         .order("created_at", { ascending: false })
         .range(from, to)
     );
+
+    // 유입 경로는 따로 조회 — traffic_source 컬럼이 아직 없거나 오류가 나도 결제 내역 화면은 그대로 뜨게 한다.
+    const sources = await fetchAllRows<{ id: string; traffic_source: TrafficSource | null }>((from, to) =>
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      (service.from("orders") as any)
+        .select("id, traffic_source")
+        .not("traffic_source", "is", null)
+        .order("created_at", { ascending: false })
+        .range(from, to)
+    ).catch(() => []);
+    sourceMap = new Map(sources.filter((s) => s.traffic_source).map((s) => [s.id, s.traffic_source as TrafficSource]));
 
     const productIds = Array.from(new Set(allOrders.map((o) => o.product_id)));
     const { data: products } = productIds.length
@@ -271,17 +284,21 @@ export default async function AdminOrdersPage({ searchParams }: { searchParams: 
 
   // ── 일별 집계 (실결제만, 선택된 월 또는 최근 월 기준) ──
   const activeMonth = monthFilter || monthStats[0]?.month || toKstMonthKey(new Date().toISOString());
-  type DayStat = { day: string; count: number; revenue: number; byProduct: Map<string, number> };
+  type DayStat = { day: string; count: number; revenue: number; byProduct: Map<string, number>; bySource: Map<string, { count: number; color: string }> };
   const dayMap = new Map<string, DayStat>();
   for (const o of realOrders) {
     const dayKey = toKstDateKey(o.created_at);
     if (!dayKey.startsWith(activeMonth)) continue;
-    if (!dayMap.has(dayKey)) dayMap.set(dayKey, { day: dayKey, count: 0, revenue: 0, byProduct: new Map() });
+    if (!dayMap.has(dayKey)) dayMap.set(dayKey, { day: dayKey, count: 0, revenue: 0, byProduct: new Map(), bySource: new Map() });
     const d = dayMap.get(dayKey)!;
     d.count += 1;
     d.revenue += o.amount;
     const pname = productMap.get(o.product_id)?.name ?? "알 수 없음";
     d.byProduct.set(pname, (d.byProduct.get(pname) ?? 0) + o.amount);
+    const src = trafficLabel(sourceMap.get(o.id));
+    const cur = d.bySource.get(src.label) ?? { count: 0, color: src.color };
+    cur.count += 1;
+    d.bySource.set(src.label, cur);
   }
   const dayStats = Array.from(dayMap.values()).sort((a, b) => b.day.localeCompare(a.day));
 
@@ -377,6 +394,7 @@ export default async function AdminOrdersPage({ searchParams }: { searchParams: 
               <th style={{ padding: "8px 14px", textAlign: "left", fontSize: 11, color: "#999", fontWeight: 600 }}>날짜</th>
               <th style={{ padding: "8px 14px", textAlign: "right", fontSize: 11, color: "#999", fontWeight: 600 }}>건수</th>
               <th style={{ padding: "8px 14px", textAlign: "right", fontSize: 11, color: "#999", fontWeight: 600 }}>매출</th>
+              <th style={{ padding: "8px 14px", textAlign: "left", fontSize: 11, color: "#999", fontWeight: 600 }}>유입</th>
               <th style={{ padding: "8px 14px", textAlign: "left", fontSize: 11, color: "#999", fontWeight: 600 }}>상품별 내역</th>
             </tr>
           </thead>
@@ -386,6 +404,16 @@ export default async function AdminOrdersPage({ searchParams }: { searchParams: 
                 <td style={{ padding: "8px 14px", color: "#333", whiteSpace: "nowrap" }}>{d.day}</td>
                 <td style={{ padding: "8px 14px", textAlign: "right", color: "#333" }}>{d.count}건</td>
                 <td style={{ padding: "8px 14px", textAlign: "right", fontFamily: "ui-monospace, monospace", color: "#111", fontWeight: 600, whiteSpace: "nowrap" }}>{formatKRW(d.revenue)}</td>
+                <td style={{ padding: "8px 14px", fontSize: 12, whiteSpace: "nowrap" }}>
+                  {Array.from(d.bySource.entries())
+                    .sort((a, b) => b[1].count - a[1].count)
+                    .map(([label, v], i) => (
+                      <span key={label}>
+                        {i > 0 && <span style={{ color: "#ccc" }}> · </span>}
+                        <span style={{ color: v.color, fontWeight: 600 }}>{label} {v.count}</span>
+                      </span>
+                    ))}
+                </td>
                 <td style={{ padding: "8px 14px", color: "#888", fontSize: 12 }}>
                   {Array.from(d.byProduct.entries()).map(([name, rev]) => `${name} ${formatKRW(rev)}`).join(" · ")}
                 </td>
@@ -489,8 +517,8 @@ export default async function AdminOrdersPage({ searchParams }: { searchParams: 
         <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 13 }}>
           <thead>
             <tr style={{ background: "#fafafa", borderBottom: "1px solid #eee" }}>
-              {["생성일", "주문번호", "상품", "신청자", "생년월일/시", "고민", "고객 계정", "금액", "결과지"].map((h, i) => (
-                <th key={h} style={{ padding: "10px 14px", textAlign: i === 7 ? "right" : "left", fontSize: 11, color: "#999", fontWeight: 600, whiteSpace: "nowrap" }}>
+              {["생성일", "주문번호", "상품", "유입", "신청자", "생년월일/시", "고민", "고객 계정", "금액", "결과지"].map((h, i) => (
+                <th key={h} style={{ padding: "10px 14px", textAlign: i === 8 ? "right" : "left", fontSize: 11, color: "#999", fontWeight: 600, whiteSpace: "nowrap" }}>
                   {h}
                 </th>
               ))}
@@ -519,6 +547,18 @@ export default async function AdminOrdersPage({ searchParams }: { searchParams: 
                   <td style={{ padding: "10px 14px", color: "#888", whiteSpace: "nowrap" }}>{formatDate(o.created_at)}</td>
                   <td style={{ padding: "10px 14px" }}><CopyableText text={o.order_id} /></td>
                   <td style={{ padding: "10px 14px", color: "#111", whiteSpace: "nowrap" }}>{product?.name ?? "-"}</td>
+                  <td style={{ padding: "10px 14px", whiteSpace: "nowrap" }}>
+                    {(() => {
+                      const ts = sourceMap.get(o.id);
+                      const { label, color } = trafficLabel(ts);
+                      const detail = ts ? [ts.source, ts.medium, ts.campaign, ts.content].filter(Boolean).join(" / ") : "유입 기록 없음";
+                      return (
+                        <span title={detail} style={{ fontSize: 11, fontWeight: 700, color, border: `1px solid ${color}55`, borderRadius: 6, padding: "2px 7px" }}>
+                          {label}
+                        </span>
+                      );
+                    })()}
+                  </td>
                   <td style={{ padding: "10px 14px", color: "#333", whiteSpace: "nowrap" }}>{applicantLabel}</td>
                   <td style={{ padding: "10px 14px", color: "#555", whiteSpace: "nowrap", fontSize: 12 }}>{formatBirth(input)}</td>
                   <td style={{ padding: "10px 14px", whiteSpace: "nowrap" }}>

@@ -22,7 +22,13 @@ export function InAppBrowserRedirect() {
       return;
     }
 
-    const target = externalBrowserUrl(kind, window.location.href, android);
+    // 외부 브라우저로 넘어가면 쿠키가 사라지므로, 주소에 유입 경로가 없으면 붙여서 넘긴다.
+    const href = new URL(window.location.href);
+    if (!href.searchParams.get("utm_source")) {
+      href.searchParams.set("utm_source", kind);
+      href.searchParams.set("utm_medium", "inapp");
+    }
+    const target = externalBrowserUrl(kind, href.toString(), android);
     if (target) window.location.href = target;
   }, []);
 
