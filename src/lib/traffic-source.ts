@@ -49,7 +49,12 @@ export function detectTrafficSource(opts: {
   if (/Instagram/i.test(ua)) return { source: "instagram", medium: "inapp", ...base };
   if (/FBAN|FBAV|FB_IAB/i.test(ua)) return { source: "facebook", medium: "inapp", ...base };
   if (/KAKAOTALK/i.test(ua)) return { source: "kakaotalk", medium: "inapp", ...base };
-  if (/NAVER\(inapp/i.test(ua)) return { source: "naver", medium: "inapp", ...base };
+  if (/NAVER\(inapp/i.test(ua)) {
+    // 네이버 앱: referrer가 있으면 블로그·검색·카페를 구분
+    const r = opts.referrer.toLowerCase();
+    const source = r.includes("blog.naver") ? "naver_blog" : r.includes("search.naver") ? "naver_search" : r.includes("cafe.naver") ? "naver_cafe" : "naver";
+    return { source, medium: "inapp", ...base };
+  }
 
   if (opts.referrer) {
     try {
@@ -93,12 +98,15 @@ export function trafficLabel(src: TrafficSource | null | undefined): { label: st
   if (!src?.source) return { label: "직접/모름", color: "#9ca3af" };
   const s = src.source.toLowerCase();
   const m = (src.medium ?? "").toLowerCase();
-  if (s === "meta" || ((s === "facebook" || s === "instagram") && m === "paid")) return { label: "메타광고", color: "#1877f2" };
+  // 메타 광고 URL 매개변수 utm_source={{site_source_name}} → ig / fb / an / msg 로 들어온다
+  const META_SITES = ["facebook", "instagram", "ig", "fb", "an", "msg", "th", "threads"];
+  if (s === "meta" || (META_SITES.includes(s) && m === "paid")) return { label: "메타광고", color: "#1877f2" };
+  if (s === "naver_blog" || s.endsWith("blog.naver.com")) return { label: "네이버블로그", color: "#03c75a" };
   if (s === "facebook" || s.endsWith("facebook.com")) return { label: "페이스북", color: "#1877f2" };
   if (s === "instagram" || s.endsWith("instagram.com")) return { label: "인스타", color: "#d6249f" };
   if (s === "threads" || s.endsWith("threads.net") || s.endsWith("threads.com")) return { label: "스레드", color: "#111111" };
   if (s === "daangn" || s === "karrot" || s.endsWith("daangn.com")) return { label: "당근", color: "#ff6f0f" };
-  if (s === "naver" || s.endsWith("naver.com")) return { label: m === "cpc" ? "네이버광고" : "네이버", color: "#03c75a" };
+  if (s.startsWith("naver") || s.endsWith("naver.com")) return { label: m === "cpc" ? "네이버광고" : "네이버", color: "#03c75a" };
   if (s === "kakaotalk" || s.endsWith("kakao.com")) return { label: "카톡", color: "#c9a800" };
   if (s.includes("google")) return { label: "구글", color: "#4285f4" };
   if (s === "kmong" || s.endsWith("kmong.com")) return { label: "크몽", color: "#7c3aed" };

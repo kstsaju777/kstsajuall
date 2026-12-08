@@ -10,7 +10,9 @@ export async function saveOrderTrafficSource(
   request: NextRequest
 ): Promise<void> {
   try {
-    const src = parseTrafficCookie(request.cookies.get(TRAFFIC_COOKIE)?.value);
+    let src = parseTrafficCookie(request.cookies.get(TRAFFIC_COOKIE)?.value);
+    // 유입 쿠키가 없어도 메타 광고를 클릭한 적이 있으면 픽셀이 _fbc 쿠키(90일)를 남긴다 → 메타로 본다
+    if (!src && request.cookies.get("_fbc")?.value) src = { source: "meta", medium: "fbc", at: new Date().toISOString() };
     if (!src) return;
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     await (service.from("orders") as any).update({ traffic_source: src }).eq("id", orderUuid);
